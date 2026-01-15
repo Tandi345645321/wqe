@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Солнечный Кликер</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #0277bd 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff9800, #ffeb3b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .main-game {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .side-panel {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+
+        .sun-container {
+            position: relative;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .sun {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #ffeb3b, #ff9800);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(255, 152, 0, 0.8),
+                        0 0 100px rgba(255, 152, 0, 0.5),
+                        0 0 140px rgba(255, 152, 0, 0.3),
+                        inset 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: pulse 3s infinite alternate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: #ff5722;
+        }
+
+        .sun:active {
+            transform: scale(0.95);
+        }
+
+        .autoclicker {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            animation: fall linear forwards;
+            z-index: 10;
+            transition: transform 0.2s;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+
+        .autoclicker:hover {
+            transform: scale(1.3);
+        }
+
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .shop-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .shop-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #ff9800;
+            transform: translateY(-5px);
+        }
+
+        .shop-item.purchased {
+            background: rgba(0, 150, 0, 0.2);
+            border-color: #4caf50;
+        }
+
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .shop-icon {
+            font-size: 1.8rem;
+            color: #ffeb3b;
+        }
+
+        .shop-price {
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .shop-effect {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #ff9800, #f57c00);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #ffb74d, #ff9800);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .achievements-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .achievement {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .achievement.unlocked {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid #ffc107;
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            color: #ffc107;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #8bc34a);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .quests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .quest {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .quest.completed {
+            background: rgba(33, 150, 243, 0.15);
+            border: 1px solid #2196f3;
+        }
+
+        .quest-reward {
+            color: #4caf50;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .game-over.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            border: 3px solid #ff9800;
+        }
+
+        .victory {
+            color: #ffeb3b;
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 60px rgba(255, 152, 0, 0.8),
+                        0 0 100px rgba(255, 152, 0, 0.5),
+                        0 0 140px rgba(255, 152, 0, 0.3),
+                        inset 0 0 20px rgba(255, 255, 255, 0.8); }
+            100% { transform: scale(1.05); box-shadow: 0 0 80px rgba(255, 152, 0, 0.9),
+                        0 0 120px rgba(255, 152, 0, 0.6),
+                        0 0 160px rgba(255, 152, 0, 0.4),
+                        inset 0 0 30px rgba(255, 255, 255, 0.9); }
+        }
+
+        @keyframes fall {
+            from { top: -50px; }
+            to { top: 100%; }
+        }
+
+        @keyframes clickEffect {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #ffeb3b;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: clickEffect 0.8s forwards;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .sun {
+                width: 150px;
+                height: 150px;
+                font-size: 4rem;
+            }
+            
+            .shop-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sun"></i> Солнечный Кликер</h1>
+            <p class="timer">Время: <span id="time">00:00</span> | Цель: <span id="goal">1,000,000</span> кликов</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">Всего кликов</div>
+                <div class="stat-value" id="total-clicks">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Кликов за раз</div>
+                <div class="stat-value" id="clicks-per-click">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Автокликов/сек</div>
+                <div class="stat-value" id="autoclicks-per-sec">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Кликов до цели</div>
+                <div class="stat-value" id="clicks-to-goal">1,000,000</div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="main-game" id="main-game">
+                <h2>Кликай по солнцу!</h2>
+                <div class="sun-container" id="sun-container">
+                    <div class="sun" id="sun">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                </div>
+                <p>Кликай на солнце, чтобы зарабатывать энергию! Лови падающие смайлики для автокликов!</p>
+                <div class="progress-bar" style="margin-top: 20px; width: 100%;">
+                    <div class="progress-fill" id="goal-progress" style="width: 0%"></div>
+                </div>
+                <p style="margin-top: 10px;">Прогресс до цели: <span id="progress-text">0%</span></p>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <h3>Активные автокликеры:</h3>
+                    <div id="active-autoclickers">Нет активных автокликеров</div>
+                </div>
+            </div>
+            
+            <div class="side-panel">
+                <div class="panel">
+                    <h2><i class="fas fa-store"></i> Магазин улучшений</h2>
+                    <div class="shop-items" id="shop-items">
+                        <!-- Товары будут добавлены через JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2><i class="fas fa-tasks"></i> Задания</h2>
+                    <div class="quests-list" id="quests-list">
+                        <!-- Задания будут добавлены через JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2><i class="fas fa-trophy"></i> Достижения</h2>
+                    <div class="achievements-list" id="achievements-list">
+                        <!-- Достижения будут добавлены через JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over" id="game-over">
+        <div class="game-over-content">
+            <div class="victory"><i class="fas fa-trophy"></i></div>
+            <h2>Поздравляем!</h2>
+            <p>Вы достигли цели в 1,000,000 кликов!</p>
+            <p>Ваше время: <span id="final-time">00:00</span></p>
+            <p>Общее количество кликов: <span id="final-clicks">0</span></p>
+            <button onclick="resetGame()">Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Игровые переменные
+        let totalClicks = 0;
+        let clicksPerClick = 1;
+        let autoClicksPerSec = 0;
+        let gameTime = 0;
+        let gameTimer = null;
+        let isGameActive = true;
+        let activeAutoClickers = [];
+        let nextAutoClickerId = 1;
+        
+        // Магазин улучшений
+        const shopItems = [
+            { id: 1, name: "Улучшенное Солнце", icon: "fas fa-sun", price: 50, effect: "Клики +1", type: "click", value: 1, purchased: false },
+            { id: 2, name: "Солнечная вспышка", icon: "fas fa-fire", price: 200, effect: "Клики +2", type: "click", value: 2, purchased: false },
+            { id: 3, name: "Солнечная корона", icon: "fas fa-crown", price: 1000, effect: "Клики +5", type: "click", value: 5, purchased: false },
+            { id: 4, name: "Солнечная буря", icon: "fas fa-wind", price: 5000, effect: "Клики +10", type: "click", value: 10, purchased: false },
+            { id: 5, name: "Автокликер-смайлик", icon: "fas fa-smile", price: 100, effect: "Автоклик +1/сек", type: "auto", value: 1, purchased: false },
+            { id: 6, name: "Автокликер-комета", icon: "fas fa-star", price: 500, effect: "Автоклик +5/сек", type: "auto", value: 5, purchased: false },
+            { id: 7, name: "Автокликер-галактика", icon: "fas fa-globe", price: 3000, effect: "Автоклик +20/сек", type: "auto", value: 20, purchased: false },
+            { id: 8, name: "Солнечный коллапс", icon: "fas fa-atom", price: 15000, effect: "Автоклик +50/сек", type: "auto", value: 50, purchased: false }
+        ];
+        
+        // Задания
+        const quests = [
+            { id: 1, name: "Сделать 100 кликов", goal: 100, current: 0, reward: 50, type: "clicks", completed: false },
+            { id: 2, name: "Сделать 500 кликов", goal: 500, current: 0, reward: 250, type: "clicks", completed: false },
+            { id: 3, name: "Сделать 2,000 кликов", goal: 2000, current: 0, reward: 1000, type: "clicks", completed: false },
+            { id: 4, name: "Купить 3 улучшения", goal: 3, current: 0, reward: 500, type: "upgrades", completed: false },
+            { id: 5, name: "Купить все улучшения", goal: shopItems.length, current: 0, reward: 5000, type: "upgrades", completed: false },
+            { id: 6, name: "Достичь 10 автокликов/сек", goal: 10, current: 0, reward: 1000, type: "autoclicks", completed: false }
+        ];
+        
+        // Достижения
+        const achievements = [
+            { id: 1, name: "Первые лучи", description: "Сделать 10 кликов", goal: 10, current: 0, unlocked: false, icon: "fas fa-sun" },
+            { id: 2, name: "Солнечный удар", description: "Сделать 1,000 кликов", goal: 1000, current: 0, unlocked: false, icon: "fas fa-bolt" },
+            { id: 3, name: "Энергия солнца", description: "Сделать 10,000 кликов", goal: 10000, current: 0, unlocked: false, icon: "fas fa-battery-full" },
+            { id: 4, name: "Мастер кликов", description: "Сделать 50,000 кликов", goal: 50000, current: 0, unlocked: false, icon: "fas fa-mouse-pointer" },
+            { id: 5, name: "Солнечный король", description: "Сделать 100,000 кликов", goal: 100000, current: 0, unlocked: false, icon: "fas fa-crown" },
+            { id: 6, name: "Первый шаг", description: "Купить первое улучшение", goal: 1, current: 0, unlocked: false, icon: "fas fa-shopping-cart" },
+            { id: 7, name: "Коллекционер", description: "Купить 5 улучшений", goal: 5, current: 0, unlocked: false, icon: "fas fa-boxes" },
+            { id: 8, name: "Солнечный бог", description: "Купить все улучшения", goal: shopItems.length, current: 0, unlocked: false, icon: "fas fa-gem" }
+        ];
+        
+        // Инициализация игры
+        function initGame() {
+            loadGame();
+            renderShop();
+            renderQuests();
+            renderAchievements();
+            updateUI();
+            startGameTimer();
+            startAutoclickers();
+            startFallingAutoclickers();
+        }
+        
+        // Сохранение игры
+        function saveGame() {
+            const gameData = {
+                totalClicks,
+                clicksPerClick,
+                autoClicksPerSec,
+                gameTime,
+                shopItems,
+                quests,
+                achievements,
+                activeAutoClickers
+            };
+            localStorage.setItem('solarClickerSave', JSON.stringify(gameData));
+        }
+        
+        // Загрузка игры
+        function loadGame() {
+            const savedData = localStorage.getItem('solarClickerSave');
+            if (savedData) {
+                const gameData = JSON.parse(savedData);
+                totalClicks = gameData.totalClicks || 0;
+                clicksPerClick = gameData.clicksPerClick || 1;
+                autoClicksPerSec = gameData.autoClicksPerSec || 0;
+                gameTime = gameData.gameTime || 0;
+                
+                // Восстанавливаем состояние магазина, заданий и достижений
+                if (gameData.shopItems) {
+                    for (let i = 0; i < shopItems.length; i++) {
+                        if (gameData.shopItems[i]) {
+                            shopItems[i].purchased = gameData.shopItems[i].purchased;
+                        }
+                    }
+                }
+                
+                if (gameData.quests) {
+                    for (let i = 0; i < quests.length; i++) {
+                        if (gameData.quests[i]) {
+                            quests[i].current = gameData.quests[i].current;
+                            quests[i].completed = gameData.quests[i].completed;
+                        }
+                    }
+                }
+                
+                if (gameData.achievements) {
+                    for (let i = 0; i < achievements.length; i++) {
+                        if (gameData.achievements[i]) {
+                            achievements[i].current = gameData.achievements[i].current;
+                            achievements[i].unlocked = gameData.achievements[i].unlocked;
+                        }
+                    }
+                }
+                
+                if (gameData.activeAutoClickers) {
+                    activeAutoClickers = gameData.activeAutoClickers;
+                    nextAutoClickerId = activeAutoClickers.length > 0 ? 
+                        Math.max(...activeAutoClickers.map(ac => ac.id)) + 1 : 1;
+                }
+            }
+        }
+        
+        // Клик по солнцу
+        function clickSun(event) {
+            if (!isGameActive) return;
+            
+            totalClicks += clicksPerClick;
+            
+            // Создаем эффект клика
+            createClickEffect(event);
+            
+            // Обновляем задания
+            updateQuestProgress("clicks", clicksPerClick);
+            updateAchievementProgress("clicks", clicksPerClick);
+            
+            updateUI();
+            saveGame();
+            checkWinCondition();
+        }
+        
+        // Создание эффекта клика
+        function createClickEffect(event) {
+            const container = document.getElementById('sun-container');
+            const rect = container.getBoundingClientRect();
+            
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.innerHTML = `<i class="fas fa-plus"></i> ${clicksPerClick}`;
+            effect.style.left = `${x}px`;
+            effect.style.top = `${y}px`;
+            
+            container.appendChild(effect);
+            
+            // Удаляем эффект после анимации
+            setTimeout(() => {
+                effect.remove();
+            }, 800);
+        }
+        
+        // Покупка предмета в магазине
+        function buyItem(itemId) {
+            const item = shopItems.find(i => i.id === itemId);
+            if (!item || item.purchased) return;
+            
+            if (totalClicks < item.price) {
+                alert(`Недостаточно кликов! Нужно ${item.price}, у вас ${totalClicks}`);
+                return;
+            }
+            
+            totalClicks -= item.price;
+            item.purchased = true;
+            
+            if (item.type === "click") {
+                clicksPerClick += item.value;
+            } else if (item.type === "auto") {
+                autoClicksPerSec += item.value;
+                // Добавляем автокликер в список активных
+                const autoClicker = {
+                    id: nextAutoClickerId++,
+                    name: item.name,
+                    value: item.value
+                };
+                activeAutoClickers.push(autoClicker);
+                updateActiveAutoClickers();
+            }
+            
+            // Обновляем задания и достижения
+            updateQuestProgress("upgrades", 1);
+            updateAchievementProgress("upgrades", 1);
+            updateQuestProgress("autoclicks", item.type === "auto" ? item.value : 0);
+            
+            updateUI();
+            renderShop();
+            saveGame();
+        }
+        
+        // Рендер магазина
+        function renderShop() {
+            const shopContainer = document.getElementById('shop-items');
+            shopContainer.innerHTML = '';
+            
+            shopItems.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = `shop-item ${item.purchased ? 'purchased' : ''}`;
+                itemElement.innerHTML = `
+                    <div class="shop-header">
+                        <div class="shop-icon"><i class="${item.icon}"></i></div>
+                        <div class="shop-price">${formatNumber(item.price)}</div>
+                    </div>
+                    <h3>${item.name}</h3>
+                    <div class="shop-effect">${item.effect}</div>
+                    <button onclick="buyItem(${item.id})" 
+                            ${item.purchased ? 'disabled' : ''}>
+                        ${item.purchased ? 'Куплено' : `Купить (${formatNumber(item.price)})`}
+                    </button>
+                `;
+                shopContainer.appendChild(itemElement);
+            });
+        }
+        
+        // Рендер заданий
+        function renderQuests() {
+            const questsContainer = document.getElementById('quests-list');
+            questsContainer.innerHTML = '';
+            
+            quests.forEach(quest => {
+                if (quest.completed) return;
+                
+                const progress = Math.min((quest.current / quest.goal) * 100, 100);
+                const questElement = document.createElement('div');
+                questElement.className = `quest ${quest.completed ? 'completed' : ''}`;
+                questElement.innerHTML = `
+                    <h3>${quest.name}</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <p>${formatNumber(quest.current)} / ${formatNumber(quest.goal)}</p>
+                    <div class="quest-reward">Награда: ${formatNumber(quest.reward)} кликов</div>
+                    ${quest.completed ? '<i class="fas fa-check" style="color: #4caf50; margin-top: 5px;"></i>' : ''}
+                `;
+                questsContainer.appendChild(questElement);
+            });
+        }
+        
+        // Рендер достижений
+        function renderAchievements() {
+            const achievementsContainer = document.getElementById('achievements-list');
+            achievementsContainer.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const progress = Math.min((achievement.current / achievement.goal) * 100, 100);
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${achievement.unlocked ? 'unlocked' : ''}`;
+                achievementElement.innerHTML = `
+                    <div class="achievement-icon">
+                        <i class="${achievement.icon}"></i>
+                    </div>
+                    <div>
+                        <h3>${achievement.name}</h3>
+                        <p>${achievement.description}</p>
+                        ${!achievement.unlocked ? `
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                            <p>${formatNumber(achievement.current)} / ${formatNumber(achievement.goal)}</p>
+                        ` : '<p><i class="fas fa-unlock" style="color: #4caf50;"></i> Разблокировано</p>'}
+                    </div>
+                `;
+                achievementsContainer.appendChild(achievementElement);
+            });
+        }
+        
+        // Обновление прогресса заданий
+        function updateQuestProgress(type, value) {
+            let updated = false;
+            
+            quests.forEach(quest => {
+                if (quest.completed) return;
+                
+                if (quest.type === type) {
+                    if (type === "clicks") {
+                        quest.current = totalClicks;
+                    } else if (type === "upgrades") {
+                        const purchasedCount = shopItems.filter(item => item.purchased).length;
+                        quest.current = purchasedCount;
+                    } else if (type === "autoclicks") {
+                        quest.current = autoClicksPerSec;
+                    }
+                    
+                    if (quest.current >= quest.goal) {
+                        quest.current = quest.goal;
+                        quest.completed = true;
+                        totalClicks += quest.reward;
+                        updated = true;
+                        alert(`Задание выполнено: "${quest.name}"! Вы получили ${quest.reward} кликов!`);
+                    }
+                }
+            });
+            
+            if (updated) {
+                renderQuests();
+                updateUI();
+            }
+        }
+        
+        // Обновление прогресса достижений
+        function updateAchievementProgress(type, value) {
+            let updated = false;
+            
+            achievements.forEach(achievement => {
+                if (achievement.unlocked) return;
+                
+                if (type === "clicks") {
+                    achievement.current = totalClicks;
+                } else if (type === "upgrades") {
+                    const purchasedCount = shopItems.filter(item => item.purchased).length;
+                    achievement.current = purchasedCount;
+                }
+                
+                if (achievement.current >= achievement.goal) {
+                    achievement.current = achievement.goal;
+                    achievement.unlocked = true;
+                    updated = true;
+                    alert(`Достижение разблокировано: "${achievement.name}"!`);
+                }
+            });
+            
+            if (updated) {
+                renderAchievements();
+            }
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            document.getElementById('total-clicks').textContent = formatNumber(totalClicks);
+            document.getElementById('clicks-per-click').textContent = formatNumber(clicksPerClick);
+            document.getElementById('autoclicks-per-sec').textContent = formatNumber(autoClicksPerSec);
+            
+            // Обновляем прогресс до цели
+            const goal = 1000000;
+            const remaining = Math.max(goal - totalClicks, 0);
+            document.getElementById('clicks-to-goal').textContent = formatNumber(remaining);
+            
+            const progress = Math.min((totalClicks / goal) * 100, 100);
+            document.getElementById('goal-progress').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${progress.toFixed(2)}%`;
+            
+            // Обновляем время
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = gameTime % 60;
+            document.getElementById('time').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Обновление списка активных автокликеров
+        function updateActiveAutoClickers() {
+            const container = document.getElementById('active-autoclickers');
+            if (activeAutoClickers.length === 0) {
+                container.innerHTML = "Нет активных автокликеров";
+                return;
+            }
+            
+            container.innerHTML = activeAutoClickers.map(ac => 
+                `<div><i class="fas fa-robot"></i> ${ac.name}: +${ac.value}/сек</div>`
+            ).join('');
+        }
+        
+        // Запуск таймера игры
+        function startGameTimer() {
+            if (gameTimer) clearInterval(gameTimer);
+            
+            gameTimer = setInterval(() => {
+                if (!isGameActive) return;
+                
+                gameTime++;
+                updateUI();
+                
+                // Останавливаем игру через 30 минут (1800 секунд)
+                if (gameTime >= 1800) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+        
+        // Автокликеры
+        function startAutoclickers() {
+            setInterval(() => {
+                if (!isGameActive || autoClicksPerSec <= 0) return;
+                
+                totalClicks += autoClicksPerSec;
+                
+                updateUI();
+                saveGame();
+                checkWinCondition();
+            }, 1000);
+        }
+        
+        // Падающие автокликеры (смайлики)
+        function startFallingAutoclickers() {
+            setInterval(() => {
+                if (!isGameActive) return;
+                
+                // Создаем падающий автокликер только с шансом 30%
+                if (Math.random() > 0.3) return;
+                
+                // Создаем падающий автокликер
+                const container = document.getElementById('main-game');
+                const autoclicker = document.createElement('div');
+                autoclicker.className = 'autoclicker';
+                autoclicker.innerHTML = '<i class="fas fa-smile"></i>';
+                autoclicker.style.left = `${Math.random() * 80 + 10}%`;
+                autoclicker.style.animationDuration = `${Math.random() * 3 + 5}s`;
+                
+                // Добавляем обработчик клика
+                autoclicker.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    
+                    // Даем временный автокликер (5 секунд)
+                    const tempValue = 5;
+                    totalClicks += tempValue * 10; // Даем бонусные клики
+                    
+                    // Временно увеличиваем автоклики
+                    autoClicksPerSec += tempValue;
+                    
+                    // Обновляем интерфейс
+                    updateUI();
+                    
+                    // Создаем эффект
+                    const effect = document.createElement('div');
+                    effect.className = 'click-effect';
+                    effect.innerHTML = `<i class="fas fa-bolt"></i> +${tempValue*10}`;
+                    effect.style.left = `${e.clientX - container.getBoundingClientRect().left}px`;
+                    effect.style.top = `${e.clientY - container.getBoundingClientRect().top}px`;
+                    container.appendChild(effect);
+                    
+                    // Удаляем эффект
+                    setTimeout(() => effect.remove(), 800);
+                    
+                    // Удаляем смайлик
+                    autoclicker.remove();
+                    
+                    // Через 10 секунд уменьшаем автоклики обратно
+                    setTimeout(() => {
+                        autoClicksPerSec -= tempValue;
+                        updateUI();
+                    }, 10000);
+                });
+                
+                container.appendChild(autoclicker);
+                
+                // Удаляем через 10 секунд
+                setTimeout(() => {
+                    if (autoclicker.parentNode) {
+                        autoclicker.remove();
+                    }
+                }, 10000);
+            }, 3000); // Каждые 3 секунды пытаемся создать новый
+        }
+        
+        // Проверка условия победы
+        function checkWinCondition() {
+            if (totalClicks >= 1000000 && isGameActive) {
+                endGame(true);
+            }
+        }
+        
+        // Завершение игры
+        function endGame(win) {
+            isGameActive = false;
+            clearInterval(gameTimer);
+            
+            if (win) {
+                document.getElementById('final-time').textContent = document.getElementById('time').textContent;
+                document.getElementById('final-clicks').textContent = formatNumber(totalClicks);
+                document.getElementById('game-over').classList.add('show');
+            } else {
+                alert('Время вышло! Вы не успели набрать 1,000,000 кликов. Попробуйте еще раз!');
+            }
+        }
+        
+        // Сброс игры
+        function resetGame() {
+            if (confirm("Вы уверены, что хотите начать заново? Весь прогресс будет сброшен.")) {
+                totalClicks = 0;
+                clicksPerClick = 1;
+                autoClicksPerSec = 0;
+                gameTime = 0;
+                isGameActive = true;
+                activeAutoClickers = [];
+                nextAutoClickerId = 1;
+                
+                // Сбрасываем магазин
+                shopItems.forEach(item => {
+                    item.purchased = false;
+                });
+                
+                // Сбрасываем задания
+                quests.forEach(quest => {
+                    quest.current = 0;
+                    quest.completed = false;
+                });
+                
+                // Сбрасываем достижения
+                achievements.forEach(achievement => {
+                    achievement.current = 0;
+                    achievement.unlocked = false;
+                });
+                
+                // Очищаем сохранение
+                localStorage.removeItem('solarClickerSave');
+                
+                // Перезапускаем игру
+                document.getElementById('game-over').classList.remove('show');
+                initGame();
+            }
+        }
+        
+        // Форматирование чисел с разделителями
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // Инициализация при загрузке страницы
+        window.onload = initGame;
+        
+        // Назначаем обработчик клика на солнце
+        document.getElementById('sun').addEventListener('click', clickSun);
+    </script>
+</body>
+</html>
